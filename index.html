@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATHAR Café | منيو QR التفاعلي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0b1a;
+      --card: #17142b;
+      --purple: #7c3aed;
+      --teal: #00cccc;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    
+    header {
+      background: linear-gradient(135deg, #240b4c 0%, #0d0b1a 100%);
+      padding: 24px 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(0, 204, 204, 0.15);
+      color: var(--teal);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    header h1 { font-size: 1.7rem; font-weight: 800; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      background: rgba(13, 11, 26, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 25px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      padding: 10px 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .item-info h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .item-info p { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+    .price { color: var(--teal); font-weight: 800; font-size: 1rem; margin-top: 6px; display: block; }
+    
+    .add-btn {
+      background: rgba(0, 204, 204, 0.15);
+      color: var(--teal);
+      border: 1px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .add-btn:hover { background: var(--teal); color: #0d0b1a; }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 868px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, var(--purple), #0d9488);
+      padding: 14px 20px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .order-btn {
+      background: #fff;
+      color: #0d0b1a;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
+    }
+    footer span { color: var(--teal); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">عينة منيو QR من ATHAR</span>
+    <h1>أثر كافيه | ATHAR Café ☕</h1>
+    <p>امسح الكود، اختر طلبك، وأرسله مباشرة على الواتساب</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterMenu('all', this)">الكل</button>
+    <button class="tab-btn" onclick="filterMenu('coffee', this)">قهوة ساخنة</button>
+    <button class="tab-btn" onclick="filterMenu('cold', this)">مشروبات باردة</button>
+    <button class="tab-btn" onclick="filterMenu('dessert', this)">حلويات</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <footer>
+    تم التصميم والبرمجة بواسطة <span>ATHER Coding</span> • للطلب: 01106257996
+  </footer>
+
+  <div class="cart-bar" id="cartBar" style="display:none;">
+    <div>
+      <strong id="cartCount">0 أصناف</strong> • الإجمالي: <strong id="cartTotal">0 ج.م</strong>
+    </div>
+    <button class="order-btn" onclick="sendWhatsAppOrder()">اطلب عبر واتساب 💬</button>
+  </div>
+
+  <script>
+    const items = [
+      { id: 1, cat: 'coffee', name: 'إسبريسو دبل', desc: 'حبوب أرابيكا محمصة بعناية', price: 45 },
+      { id: 2, cat: 'coffee', name: 'سبانيش لاتيه ساخن', desc: 'إسبريسو مع حليب مكثف محلى', price: 65 },
+      { id: 3, cat: 'cold', name: 'آيس كراميل ماكياتو', desc: 'قهوة مثلجة مع صوص الكراميل', price: 75 },
+      { id: 4, cat: 'cold', name: 'موهيتو توت أزرق', desc: 'انتعاش الليمون والنعناع والتوت', price: 60 },
+      { id: 5, cat: 'dessert', name: 'مولتن كيك شوكولاتة', desc: 'يُقدم ساخناً مع آيس كريم فانيليا', price: 85 },
+      { id: 6, cat: 'dessert', name: 'تشيز كيك لوتس', desc: 'طبقة غنية من زبدة اللوتس المقرمشة', price: 80 }
+    ];
+
+    let cart = [];
+
+    function renderMenu(category = 'all') {
+      const grid = document.getElementById('menuGrid');
+      const filtered = category === 'all' ? items : items.filter(i => i.cat === category);
+      grid.innerHTML = filtered.map(item => `
+        <div class="item-card">
+          <div class="item-info">
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <span class="price">${item.price} ج.م</span>
+          </div>
+          <button class="add-btn" onclick="addToCart(${item.id})">+ أضف</button>
+        </div>
+      `).join('');
+    }
+
+    function filterMenu(cat, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu(cat);
+    }
+
+    function addToCart(id) {
+      const product = items.find(i => i.id === id);
+      cart.push(product);
+      updateCart();
+    }
+
+    function updateCart() {
+      const bar = document.getElementById('cartBar');
+      if (cart.length === 0) { bar.style.display = 'none'; return; }
+      bar.style.display = 'flex';
+      const total = cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById('cartCount').innerText = `${cart.length} أصناف`;
+      document.getElementById('cartTotal').innerText = `${total} ج.م`;
+    }
+
+    function sendWhatsAppOrder() {
+      const orderText = cart.map(i => `- ${i.name} (${i.price} ج.م)`).join('%0A');
+      const total = cart.reduce((sum, i) => sum + i.price, 0);
+      const msg = `مرحباً ATHAR، أود تجربة طلب من عينة منيو QR:%0A${orderText}%0A*الإجمالي:* ${total} ج.م`;
+      window.open(`https://wa.me/201106257996?text=${msg}`, '_blank');
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
